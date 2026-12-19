@@ -1,0 +1,8 @@
+.env
+tails.db*
+orders.json
+soldout.json
+node_modules/
+dist/
+.nuxt/
+.output/

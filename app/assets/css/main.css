@@ -1,0 +1,73 @@
+@import "tailwindcss";
+
+/* Self-hosted so the app works on a local network without internet */
+@font-face { font-family: "Fraunces"; font-weight: 400; src: url(/fonts/fraunces-400.ttf) format("truetype"); font-display: swap; }
+@font-face { font-family: "Fraunces"; font-weight: 500; src: url(/fonts/fraunces-500.ttf) format("truetype"); font-display: swap; }
+@font-face { font-family: "Instrument Sans"; font-weight: 400; src: url(/fonts/sans-400.ttf) format("truetype"); font-display: swap; }
+@font-face { font-family: "Instrument Sans"; font-weight: 500; src: url(/fonts/sans-500.ttf) format("truetype"); font-display: swap; }
+@font-face { font-family: "Instrument Sans"; font-weight: 600; src: url(/fonts/sans-600.ttf) format("truetype"); font-display: swap; }
+
+/* Design tokens – change the look of the whole app here. --color-accent gives bg-accent, text-accent, border-accent … */
+@theme {
+  --color-paper: #f5f1ea;
+  --color-surface: #ebe5da;
+  --color-ink: #1f1c17;
+  --color-ink-hover: #3a362f;
+  --color-ink-soft: rgba(31, 28, 23, 0.8);
+  --color-muted: #6f685c;
+  --color-line: #d9d1c3;
+  --color-line-strong: rgba(31, 28, 23, 0.25);
+  --color-accent: #c4552d;
+  --color-ok: #3f7d4e;
+
+  --font-display: "Fraunces", Georgia, serif;
+  --font-sans: "Instrument Sans", system-ui, sans-serif;
+
+  --ease-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  --animate-rise: rise 0.8s ease both;
+  --animate-slide-in: slide-in 0.5s var(--ease-soft) both;
+  --animate-blink: blink 1.4s ease-in-out infinite;
+  --animate-sway: sway 2.4s ease-in-out infinite;
+  --animate-pop: pop 0.5s both;
+  --animate-shake: shake 0.4s;
+  --animate-draw: draw 0.5s ease-out both;
+  --animate-fill-in: fill-in 0.35s ease-out both;
+  --animate-ray: ray 0.7s ease-out both;
+
+  @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  @keyframes slide-in { from { opacity: 0; transform: translateX(-32px); } to { opacity: 1; transform: none; } }
+  @keyframes blink { 50% { opacity: 0.25; } }
+  @keyframes sway { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+  @keyframes pop { 0% { transform: scale(0.6); opacity: 0; } 70% { transform: scale(1.08); } 100% { transform: none; opacity: 1; } }
+  @keyframes shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+  @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  @keyframes fill-in { from { opacity: 0; transform: scale(0.7); } to { opacity: 1; transform: none; } }
+  @keyframes ray { 0% { opacity: 0; transform: scale(0.6); } 30% { opacity: 1; } 100% { opacity: 0; transform: scale(1.25); } }
+}
+
+@layer base {
+  html { scrollbar-gutter: stable; } /* always reserve room for the scrollbar, so pages don't shift sideways */
+  body { @apply bg-paper font-sans text-ink; }
+  h1, h2, h3 { @apply font-display tracking-[-0.015em] text-balance; }
+  button:not(:disabled), summary { cursor: pointer; }
+}
+
+/* the few things that are used on nearly every page */
+@utility eyebrow {
+  @apply text-xs font-medium tracking-[0.14em] text-muted uppercase;
+}
+@utility btn {
+  @apply inline-flex h-12 items-center justify-center bg-ink px-6 font-medium text-paper transition hover:bg-ink-hover active:scale-[0.98] disabled:pointer-events-none disabled:opacity-40;
+}
+@utility field {
+  @apply h-13 w-full border border-line-strong px-3.5 text-[1.05rem] focus:border-ink focus:bg-surface focus:outline-none;
+}
+
+/* Respect "reduce motion" everywhere */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
