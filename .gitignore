@@ -1,4 +1,5 @@
 .env
+local/
 tails.db*
 orders.json
 soldout.json

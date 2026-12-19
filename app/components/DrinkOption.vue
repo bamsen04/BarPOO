@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // One selectable drink on the guest page
 defineProps<{ drink: MenuDrink }>();
+const { t } = useI18n();
 const selected = defineModel<string | null>("selected", { required: true });
 const alcohol = defineModel<Level>("alcohol", { required: true });
 </script>
@@ -19,17 +20,17 @@ const alcohol = defineModel<Level>("alcohol", { required: true });
         {{ drink.name }}
       </h2>
       <p class="mt-2.5 max-w-136 text-pretty text-ink-soft">{{ drink.description }}</p>
-      <p v-if="drink.disabled" class="mt-3 font-semibold">Kan ikke laves lige nu</p>
+      <p v-if="drink.disabled" class="mt-3 font-semibold">{{ t("unavailable") }}</p>
       <AlcoholBadge v-else :levels="drink.alcoholLevels" class="mt-3" />
     </label>
 
     <fieldset v-if="selected === drink.id && drink.alcoholLevels.length" class="mt-4 animate-rise [animation-duration:350ms]">
-      <legend class="mb-2 eyebrow">{{ drink.alcoholLevels.includes("none") ? "Tilføj alkohol" : "Mængde alkohol" }}</legend>
+      <legend class="mb-2 eyebrow">{{ t(drink.alcoholLevels.includes("none") ? "choice.add" : "choice.amount") }}</legend>
       <div class="flex flex-wrap gap-2">
         <label v-for="level in drink.alcoholLevels" :key="level" class="relative cursor-pointer">
           <input v-model="alcohol" type="radio" name="alcohol" :value="level" class="peer absolute opacity-0">
           <span class="inline-block min-w-23 border border-line-strong px-4 py-3 text-center transition-colors peer-checked:border-ink peer-checked:bg-ink peer-checked:text-paper peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent">
-            {{ ALCOHOL_CHOICE[level] }}
+            {{ t(`choice.${level}`) }}
           </span>
         </label>
       </div>

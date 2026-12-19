@@ -2,14 +2,14 @@
 
 **Bar Point of Order.** A small, self-hosted ordering system for a bar at a party or event. Guests order from their phones, the bartender gets a live queue with recipes, and nobody has to shout over the music.
 
-The interface is in Danish, and the app is currently branded for the bar it was built for, *The Tails*.
+Available in English and Danish, with your own bar's name and logo.
 
 ## Features
 
 **For guests**
 - Scan a QR code or type a 4-digit PIN to get in. No app and no account.
 - Browse the menu by category, or filter by with or without alcohol.
-- *Overrask mig* ("Surprise me") picks a random drink from a category.
+- *Surprise me* picks a random drink from a category.
 - See the estimated wait and the number of orders ahead, and get told when the drink is ready.
 - One open order per name at a time.
 
@@ -39,7 +39,7 @@ npm run dev
 
 Open <http://localhost:3000/admin> and log in with your admin password.
 
-The menu starts empty. Add drinks under **Drinks**, or press **Importér** to load a menu that was exported from another installation.
+The menu starts empty. Add drinks under **Drinks**, or press **Import** to load a menu that was exported from another installation.
 
 ## Settings
 
@@ -50,12 +50,30 @@ All settings are in `.env`. Restart the server after changing them.
 | `PIN` | Yes | The 4-digit code guests use to get in |
 | `COOKIE_SECRET` | Yes | A long random string, at least 16 characters, used to sign logins |
 | `ADMIN_PASSWORD` | For admin | Password for `/admin`, at least 8 characters. Without it, the admin pages are turned off |
+| `APP_LANGUAGE` | No | `en` (default) or `da` |
+| `APP_TITLE` | No | The name of your bar (`BarPOO` by default) |
+| `APP_ICON_SVG` | No | Path to your own icon, see [Your own look](#your-own-look) |
+| `APP_BANNER_SVG` | No | Path to your own banner, shown at the top of every page |
 | `SITE_URL` | Recommended | The public address, used in the QR code and notifications |
 | `PORT` | No | The port the server listens on (3000 by default) |
 | `NTFY_URL` | No | ntfy topic for new orders, e.g. `https://ntfy.sh/a-long-random-topic`. Anyone who knows the topic can read along |
 | `NTFY_TOKEN` | No | Only needed if the ntfy topic is protected |
 
 Changing the PIN, the admin password or the secret logs out everyone who used it.
+
+### Your own look
+
+The icon and banner are SVG files that can be anywhere on the computer. Use a full path, or a path from the project folder. The `local/` folder is ignored by Git, so it's a good place for them:
+
+```sh
+APP_TITLE=My Bar
+APP_ICON_SVG=local/icon.svg
+APP_BANNER_SVG=local/banner.svg
+```
+
+On Windows, use forward slashes: `C:/Pictures/banner.svg`. Without a banner, the title is shown as text. The files are read when the server starts, so restart it after changing them. There's no need to build again.
+
+All texts are in `shared/utils/i18n.ts`. The names and recipes of your drinks aren't translated.
 
 ## Pages
 
@@ -106,7 +124,7 @@ pm2 save
 
 Everything is stored in one SQLite file, `tails.db`, in the folder the server is started from. It's created the first time the server runs. To back it up, stop the server and copy the file.
 
-**Before a new event**, press **Start nyt event** at the bottom of `/admin/statics`. It deletes all orders, statistics and logs, and starts again from № 1. The menu is kept. This can't be undone, so make a backup first if you want to keep the numbers.
+**Before a new event**, press **Start new event** at the bottom of `/admin/statics`. It deletes all orders, statistics and logs, and starts again from № 1. The menu is kept. This can't be undone, so make a backup first if you want to keep the numbers.
 
 ## Built with
 

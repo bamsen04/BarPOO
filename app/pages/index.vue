@@ -1,5 +1,6 @@
 <script setup lang="ts">
-useHead({ title: "The Tails – Bestil en drink" });
+const { t, orderLabel } = useI18n();
+useHead({ title: t("nav.order") });
 
 // the numbers start over at a new event, so createdAt tells whether № 1 is still the same order (missing on older ones)
 type Waiting = { id: number; createdAt?: number; name: string; drink: string };
@@ -27,7 +28,7 @@ watch([filter, category], () => {
   if (!visible.value.some((d) => d.id === selected.value)) selected.value = null; // never order a hidden drink
 });
 
-// "Overrask mig" has picked a drink: select it and show it – the guest still orders it themselves
+// "Surprise me" has picked a drink: select it and show it – the guest still orders it themselves
 async function showSurprise(d: MenuDrink) {
   filter.value = "all";
   category.value = d.category;
@@ -83,7 +84,7 @@ function orderAgain() {
 
 // ---- place the order ----
 const sending = ref(false);
-const sent = ref<string | null>(null); // drink name shown in the "Bestilt" overlay
+const sent = ref<string | null>(null); // drink name shown in the "Ordered" overlay
 
 async function placeOrder() {
   const d = drink.value;
@@ -105,10 +106,10 @@ async function placeOrder() {
     if (e?.statusCode === 423) return refreshBar(); // just paused → shows the pause screen
     if (e?.statusCode === 410) refreshDrinks();
     alert(e?.statusCode === 409
-      ? "Du har allerede en bestilling på vej – vent til den er leveret."
+      ? t("menu.alreadyOrdered")
       : e?.statusCode === 410
-        ? `Vi mangler desværre ingredienser til ${d.name} – vælg en anden.`
-        : "Noget gik galt – prøv igen.");
+        ? t("outOfIngredients", { drink: d.name })
+        : t("error"));
   } finally {
     sending.value = false;
   }
@@ -135,10 +136,10 @@ onUnmounted(() => {
       <form v-else id="order-form" @submit.prevent="naming = !!drink">
         <section class="pt-12 pb-10">
           <h1 class="mt-5 animate-rise text-[clamp(2.6rem,11vw,4.5rem)] leading-[1.02] [animation-delay:100ms]">
-            Hvad har du lyst til at drikke?
+            {{ t("menu.title") }}
           </h1>
           <p class="mt-5 max-w-136 animate-rise text-lg text-pretty text-ink-soft [animation-delay:250ms]">
-            Vælg én drink og skriv dit navn. Når den er leveret, kan du bestille igen.
+            {{ t("menu.intro") }}
           </p>
           <WaitNow class="mt-5 animate-rise text-lg [animation-delay:350ms]" />
         </section>
@@ -149,7 +150,7 @@ onUnmounted(() => {
         <AlcoholFilterBar v-model="filter" class="mb-6 animate-rise [animation-delay:450ms]" />
 
         <div class="border-t border-line">
-          <p v-if="!visible.length" class="py-7 text-ink-soft">Ingen drinks her – prøv en anden kategori.</p>
+          <p v-if="!visible.length" class="py-7 text-ink-soft">{{ t("menu.empty") }}</p>
           <DrinkOption
             v-for="(d, i) in visible" :key="d.id"
             v-model:selected="selected" v-model:alcohol="alcohol"
@@ -162,7 +163,7 @@ onUnmounted(() => {
     <div v-if="!waiting && isOpen" class="fixed inset-x-0 bottom-0 border-t border-line bg-paper py-3.5">
       <div class="mx-auto max-w-6xl px-5">
         <button form="order-form" class="btn w-full max-w-136" :disabled="!drink">
-          {{ drink ? `Videre med ${orderLabel(drink, alcohol)}` : "Vælg en drink" }}
+          {{ drink ? t("menu.continueWith", { order: orderLabel(drink, alcohol) }) : t("menu.choose") }}
         </button>
       </div>
     </div>

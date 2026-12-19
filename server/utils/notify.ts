@@ -1,6 +1,5 @@
 // Push notifications to the bartender's phone through ntfy (https://ntfy.sh).
 // Off until NTFY_URL is set in .env, e.g. https://ntfy.sh/my-secret-topic
-const ALCOHOL: Record<Level, string> = { none: "", single: " · enkelt alkohol", double: " · dobbelt alkohol" };
 
 // Never waits and never throws: a guest's order must go through even if ntfy is down
 export function notifyOrder(order: Order, drinkName: string) {
@@ -18,8 +17,8 @@ export function notifyOrder(order: Order, drinkName: string) {
       headers: { "Content-Type": "application/json", ...(token && { Authorization: `Bearer ${token}` }) },
       body: JSON.stringify({
         topic,
-        title: `${drinkName}${ALCOHOL[order.items[0]?.alcohol ?? "none"]}`,
-        message: `Til ${order.name} (№ ${order.id})`,
+        title: t(`notify.${order.items[0]?.alcohol ?? "none"}` as const, { drink: drinkName }),
+        message: t("notify.for", { name: order.name, id: order.id }),
         tags: ["tropical_drink"],
         priority: 4,
         click: `${site}/admin/bar`, // opens the bar when the notification is pressed

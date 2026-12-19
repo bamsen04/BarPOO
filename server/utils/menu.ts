@@ -103,9 +103,9 @@ export function checkDrink(body: any, where = ""): DrinkInput {
 
   const name = text(body?.name, 60);
   const recipe = lines(body?.recipe);
-  if (!name) throw bad("Drinken skal have et navn.");
-  if (!recipe.length) throw bad("Opskriften skal have mindst én linje.");
-  if (!allCategories().some((c) => c.id === body.category)) throw bad("Vælg en kategori.");
+  if (!name) throw bad(t("invalid.drinkName"));
+  if (!recipe.length) throw bad(t("invalid.recipe"));
+  if (!allCategories().some((c) => c.id === body.category)) throw bad(t("invalid.category"));
 
   const drink: DrinkInput = {
     name,
@@ -118,7 +118,7 @@ export function checkDrink(body: any, where = ""): DrinkInput {
   if (body.alcohol) {
     const spirit = text(body.alcohol.spirit, 60);
     const single = cl(body.alcohol.single);
-    if (!spirit || !single) throw bad("Skriv både spiritus og antal cl for en enkelt.");
+    if (!spirit || !single) throw bad(t("invalid.alcohol"));
     drink.alcohol = {
       spirit,
       single,

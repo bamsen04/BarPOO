@@ -1,4 +1,5 @@
 <script setup lang="ts">
+const { t } = useI18n();
 const route = useRoute();
 const digits = ref(["", "", "", ""]);
 const boxes = useTemplateRef<HTMLInputElement[]>("boxes");
@@ -36,7 +37,7 @@ async function submit() {
     const to = String(route.query.to ?? "/");
     location.replace(/^\/[a-z]/i.test(to) ? to : "/");
   } catch (e: any) {
-    error.value = e?.data?.error ?? "Noget gik galt";
+    error.value = e?.data?.error ?? t("error");
     digits.value = ["", "", "", ""];
     boxes.value?.[0]?.focus();
     busy.value = false;
@@ -46,13 +47,13 @@ async function submit() {
 
 <template>
   <main class="mx-auto max-w-104 px-5 pt-6 pb-20 text-center">
-    <h1 class="mt-10 animate-rise text-[2.2rem] [animation-delay:100ms]">Skriv koden</h1>
-    <p class="mt-3 mb-8 animate-rise text-ink-soft [animation-delay:200ms]">Du finder den på baren.</p>
+    <h1 class="mt-10 animate-rise text-[2.2rem] [animation-delay:100ms]">{{ t("pin.title") }}</h1>
+    <p class="mt-3 mb-8 animate-rise text-ink-soft [animation-delay:200ms]">{{ t("pin.text") }}</p>
     <div class="animate-rise [animation-delay:300ms]">
       <div class="flex justify-center gap-3" :class="{ 'animate-shake': error }">
         <input
           v-for="(_, i) in digits" :key="i" ref="boxes" :value="digits[i]"
-          inputmode="numeric" pattern="[0-9]*" maxlength="1" :autocomplete="i === 0 ? 'one-time-code' : 'off'" :aria-label="`Ciffer ${i + 1}`"
+          inputmode="numeric" pattern="[0-9]*" maxlength="1" :autocomplete="i === 0 ? 'one-time-code' : 'off'" :aria-label="t('pin.digit', { n: i + 1 })"
           class="h-19 w-16 border text-center font-display text-[2.2rem] focus:border-ink focus:bg-surface focus:outline-none"
           :class="error ? 'border-accent' : 'border-line-strong'"
           @input="type(i, $event)" @keydown.backspace="back(i)" @paste="paste"

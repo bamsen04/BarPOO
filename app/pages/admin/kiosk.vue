@@ -1,7 +1,8 @@
 <script setup lang="ts">
 // Order at the bar: pick a drink (dialog), type a name (its own screen), done – then it's ready for the next guest
 definePageMeta({ layout: "admin" });
-useHead({ title: "The Tails – Kiosk" });
+const { t, orderLabel } = useI18n();
+useHead({ title: t("nav.kiosk") });
 
 const { isOpen, refresh: refreshBar } = useBarStatus();
 const [{ data: drinks, refresh: refreshDrinks }, { data: categories, refresh: refreshCategories }] = await Promise.all([
@@ -29,7 +30,7 @@ const name = ref("");
 const alcohol = ref<Level>("none");
 const error = ref("");
 const sending = ref(false);
-const sent = ref<string | null>(null); // drink name shown in the "Bestilt" overlay
+const sent = ref<string | null>(null); // drink name shown in the "Ordered" overlay
 const wait = ref<Wait | null>(null);
 
 const naming = ref(false); // the name screen is showing
@@ -74,10 +75,10 @@ async function placeOrder() {
     if (e?.statusCode === 423) return refreshBar(); // just paused → shows the pause screen
     if (e?.statusCode === 410) refreshDrinks();
     error.value = e?.statusCode === 409
-      ? "Der er allerede en bestilling på vej til det navn."
+      ? t("menu.nameTaken")
       : e?.statusCode === 410
-        ? `Vi mangler desværre ingredienser til ${d.name} – vælg en anden.`
-        : "Noget gik galt – prøv igen.";
+        ? t("outOfIngredients", { drink: d.name })
+        : t("error");
   } finally {
     sending.value = false;
   }
@@ -88,13 +89,13 @@ async function placeOrder() {
   <div>
     <main v-if="!isOpen" class="mx-auto max-w-6xl px-5 pb-20"><BarPaused /></main>
     <main v-else class="mx-auto max-w-6xl px-5 pb-20">
-      <h1 class="mt-10 text-center text-[clamp(2.4rem,6vw,3.5rem)] leading-[1.05]">Hvad har du lyst til at drikke?</h1>
+      <h1 class="mt-10 text-center text-[clamp(2.4rem,6vw,3.5rem)] leading-[1.05]">{{ t("menu.title") }}</h1>
       <WaitNow class="mt-3 mb-7 text-center text-lg" />
 
       <SurpriseMe :drinks="drinks ?? []" class="mb-5 text-center" @pick="pick" />
       <AlcoholFilterBar v-model="filter" class="justify-center" />
 
-      <p v-if="!groups.length" class="mt-7 text-center text-ink-soft">Ingen drinks her.</p>
+      <p v-if="!groups.length" class="mt-7 text-center text-ink-soft">{{ t("menu.emptyFilter") }}</p>
       <section v-for="c in groups" :key="c.id" :aria-labelledby="`category-${c.id}`" class="mt-10">
         <!-- the category name with a line on each side -->
         <div class="mb-5 flex items-center gap-5 before:h-px before:flex-1 before:bg-line-strong after:h-px after:flex-1 after:bg-line-strong">
@@ -108,7 +109,7 @@ async function placeOrder() {
           >
             <span class="font-display text-[1.75rem] leading-[1.15] text-balance">{{ d.name }}</span>
             <span class="mt-2.5 text-pretty text-ink-soft">{{ d.description }}</span>
-            <span v-if="d.disabled" class="mt-4 font-semibold">Kan ikke laves lige nu</span>
+            <span v-if="d.disabled" class="mt-4 font-semibold">{{ t("unavailable") }}</span>
             <AlcoholBadge v-else :levels="d.alcoholLevels" class="mt-4" />
           </button>
         </div>
@@ -126,20 +127,20 @@ async function placeOrder() {
         <AlcoholBadge :levels="drink.alcoholLevels" class="mt-3" />
 
         <fieldset v-if="drink.alcoholLevels.length" class="mt-6">
-          <legend class="mb-2 eyebrow">{{ drink.alcoholLevels.includes("none") ? "Tilføj alkohol" : "Mængde alkohol" }}</legend>
+          <legend class="mb-2 eyebrow">{{ t(drink.alcoholLevels.includes("none") ? "choice.add" : "choice.amount") }}</legend>
           <div class="flex gap-2">
             <label v-for="level in drink.alcoholLevels" :key="level" class="relative flex-1 cursor-pointer">
               <input v-model="alcohol" type="radio" name="kiosk-alcohol" :value="level" class="peer absolute opacity-0">
               <span class="block border border-line-strong px-4 py-3 text-center transition-colors peer-checked:border-ink peer-checked:bg-ink peer-checked:text-paper peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent">
-                {{ ALCOHOL_CHOICE[level] }}
+                {{ t(`choice.${level}`) }}
               </span>
             </label>
           </div>
         </fieldset>
 
         <div class="mt-7 flex gap-2.5">
-          <button type="button" class="h-12 border border-line-strong px-6" @click="dialog?.close()">Fortryd</button>
-          <button class="btn flex-1" autofocus>Videre</button>
+          <button type="button" class="h-12 border border-line-strong px-6" @click="dialog?.close()">{{ t("cancel") }}</button>
+          <button class="btn flex-1" autofocus>{{ t("menu.continue") }}</button>
         </div>
       </form>
     </dialog>

@@ -3,5 +3,5 @@ export default defineEventHandler(async (event) => {
   const r = tryPin(event, String(body?.pin ?? ""));
   if (r === "ok") return { ok: true };
   setResponseStatus(event, r === "locked" ? 429 : 401);
-  return { error: r === "locked" ? "Vent lidt og prøv igen" : "Forkert kode" };
+  return { error: r === "locked" ? t("login.locked") : t("pin.wrong") };
 });

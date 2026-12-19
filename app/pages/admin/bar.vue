@@ -1,6 +1,7 @@
 <script setup lang="ts">
 definePageMeta({ layout: "admin" });
-useHead({ title: "The Tails – Bar" });
+const { t, alcoholLabel } = useI18n();
+useHead({ title: t("nav.bar") });
 
 const { isOpen, refresh: refreshBar } = useBarStatus();
 const { soundOn, ding, turnOn } = useDing();
@@ -18,7 +19,7 @@ async function toggleBar() {
     await refreshBar();
   } catch (e: any) {
     if (e?.statusCode === 401) return location.reload(); // login expired
-    alert("Noget gik galt – prøv igen.");
+    alert(t("error"));
   } finally {
     switching.value = false;
   }
@@ -28,16 +29,16 @@ const open = ref<Order[]>([]);
 const done = ref<Order[]>([]);
 const loaded = ref(false);
 const live = ref(false);
-const now = ref(0); // ticks so "x min siden" stays fresh
+const now = ref(0); // ticks so "x min ago" stays fresh
 
 // running total of drinks to make
 const tally = computed(() => {
-  const t: Record<string, number> = {};
-  for (const o of open.value) for (const i of o.items) t[i.drink] = (t[i.drink] ?? 0) + 1;
-  return t;
+  const counts: Record<string, number> = {};
+  for (const o of open.value) for (const i of o.items) counts[i.drink] = (counts[i.drink] ?? 0) + 1;
+  return counts;
 });
 const summary = (o: Order) =>
-  o.items.map((i) => nameOf(i.drink) + (i.alcohol !== "none" ? ` (${ALCOHOL_LABEL[i.alcohol].toLowerCase()})` : "")).join(", ");
+  o.items.map((i) => nameOf(i.drink) + (i.alcohol !== "none" ? ` (${alcoholLabel(i.alcohol).toLowerCase()})` : "")).join(", ");
 
 let events: EventSource | undefined;
 let clock: ReturnType<typeof setInterval> | undefined;
@@ -75,31 +76,31 @@ onUnmounted(() => {
       </div>
       <div class="flex items-center gap-5">
         <button v-if="!soundOn" type="button" class="h-11 border border-accent px-4 whitespace-nowrap text-accent" @click="turnOn">
-          Slå lyd til
+          {{ t("bar.sound") }}
         </button>
         <button
           type="button" class="h-11 border px-4 whitespace-nowrap disabled:opacity-40" :disabled="switching"
           :class="isOpen ? 'border-line-strong' : 'border-ok bg-ok text-white'" @click="toggleBar"
         >
-          {{ isOpen ? "Hold pause" : "Åbn baren" }}
+          {{ t(isOpen ? "bar.pause" : "bar.open") }}
         </button>
         <span class="eyebrow whitespace-nowrap">
-          <i class="mr-2 inline-block size-2 rounded-full" :class="live ? 'animate-blink bg-ok' : 'bg-line'" />Live
+          <i class="mr-2 inline-block size-2 rounded-full" :class="live ? 'animate-blink bg-ok' : 'bg-line'" />{{ t("bar.live") }}
         </span>
       </div>
     </div>
     <p v-if="!isOpen" role="status" class="bg-accent px-8 py-3 font-semibold text-white">
-      Baren holder pause. Gæsterne kan ikke bestille, før du åbner igen.
+      {{ t("bar.paused") }}
     </p>
 
     <main class="px-8 pb-15">
       <TransitionGroup tag="div" leave-active-class="transition duration-300" leave-to-class="-translate-x-4 opacity-0">
         <OrderCard v-for="(o, i) in open" :key="o.id" :first="i === 0" :order="o" :now="now" :drink-of="drinkOf" />
       </TransitionGroup>
-      <p v-if="loaded && !open.length" class="animate-rise py-16 text-center font-display text-2xl text-muted">Ingen åbne bestillinger</p>
+      <p v-if="loaded && !open.length" class="animate-rise py-16 text-center font-display text-2xl text-muted">{{ t("bar.empty") }}</p>
 
       <details class="mt-14">
-        <summary class="eyebrow">Nyligt færdige</summary>
+        <summary class="eyebrow">{{ t("bar.done") }}</summary>
         <div v-for="o in done" :key="o.id" class="border-b border-line py-2.5 text-muted">№ {{ o.id }} {{ o.name }} – {{ summary(o) }}</div>
       </details>
     </main>

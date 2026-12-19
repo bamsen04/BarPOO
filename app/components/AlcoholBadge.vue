@@ -1,10 +1,11 @@
 <script setup lang="ts">
 // Says clearly whether a drink has alcohol in it
 const props = defineProps<{ levels: Level[] }>();
+const { t } = useI18n();
 const badge = computed(() => {
-  if (!props.levels.length) return { text: "Alkoholfri", look: "border-ok text-ok" };
-  if (props.levels.includes("none")) return { text: "Vælg med eller uden alkohol", look: "border-accent text-accent" };
-  return { text: "Indeholder alkohol", look: "border-accent bg-accent text-white" };
+  if (!props.levels.length) return { text: t("badge.free"), look: "border-ok text-ok" };
+  if (props.levels.includes("none")) return { text: t("badge.choice"), look: "border-accent text-accent" };
+  return { text: t("badge.always"), look: "border-accent bg-accent text-white" };
 });
 </script>
 

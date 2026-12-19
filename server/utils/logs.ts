@@ -1,12 +1,12 @@
 import { allDrinks } from "./menu";
 
-// "12.12 kl. 21:25"
+// "12/12 at 21:25"
 const part = new Intl.DateTimeFormat("en-GB", {
   day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "Europe/Copenhagen",
 });
-function timeOf(t: number) {
-  const p = Object.fromEntries(part.formatToParts(t).map((x) => [x.type, x.value]));
-  return `${Number(p.day)}.${Number(p.month)} kl. ${p.hour}:${p.minute}`;
+function timeOf(time: number) {
+  const p = Object.fromEntries(part.formatToParts(time).map((x) => [x.type, x.value]));
+  return t("logs.time", { day: Number(p.day), month: Number(p.month), time: `${p.hour}:${p.minute}` });
 }
 
 // everyone who has ordered and what they had, most drinks first
@@ -29,5 +29,5 @@ export function getLogs(orders: Order[]): GuestLog[] {
       });
     }
   }
-  return [...guests.values()].sort((a, b) => b.total - a.total || a.name.localeCompare(b.name, "da"));
+  return [...guests.values()].sort((a, b) => b.total - a.total || a.name.localeCompare(b.name, site.lang));
 }

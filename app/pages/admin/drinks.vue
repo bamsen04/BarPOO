@@ -2,7 +2,8 @@
 // The menu: add, edit, reorder and delete drinks and categories, or turn a drink off when an ingredient has run out.
 // The whole menu can also be exported to a JSON file and imported again.
 definePageMeta({ layout: "admin" });
-useHead({ title: "The Tails – Drinks" });
+const { t } = useI18n();
+useHead({ title: t("nav.drinks") });
 
 const { data: drinks, refresh } = await useFetch<BarDrink[]>("/api/admin/recipes");
 const { data: categories, refresh: refreshCategories } = await useFetch<Category[]>("/api/categories");
@@ -34,7 +35,7 @@ async function toggle(d: BarDrink) {
     await refresh();
   } catch (e: any) {
     if (e?.statusCode === 401) return location.reload(); // login expired
-    alert("Noget gik galt – prøv igen.");
+    alert(t("error"));
   } finally {
     saving.value = null;
   }
@@ -54,17 +55,17 @@ async function importFile() {
     try {
       menu = JSON.parse(text);
     } catch {
-      return alert("Filen er ikke gyldig JSON.");
+      return alert(t("edit.badJson"));
     }
-    if (!Array.isArray(menu?.drinks)) return alert("Der er ingen drinks i filen.");
-    if (!confirm(`Importér ${menu.drinks.length} drinks? Drinks, der allerede er på menuen, bliver overskrevet. Ingen bliver slettet.`)) return;
+    if (!Array.isArray(menu?.drinks)) return alert(t("edit.noDrinks"));
+    if (!confirm(t("edit.confirmImport", { n: menu.drinks.length }))) return;
 
     const { added, updated } = await $fetch<{ added: number; updated: number }>("/api/admin/menu", { method: "POST", body: menu });
     await Promise.all([refresh(), refreshCategories()]);
-    alert(`Færdig: ${added} tilføjet, ${updated} opdateret.`);
+    alert(t("edit.imported", { added, updated }));
   } catch (e: any) {
     if (e?.statusCode === 401) return location.reload(); // login expired
-    alert(e?.data?.data?.error ?? "Noget gik galt – prøv igen.");
+    alert(e?.data?.data?.error ?? t("error"));
   } finally {
     importing.value = false;
   }
@@ -83,7 +84,7 @@ async function move(from: number, to: number) {
   } catch (e: any) {
     if (e?.statusCode === 401) return location.reload(); // login expired
     await refresh(); // back to the saved order
-    alert(e?.statusCode === 409 ? "Menuen er ændret et andet sted – prøv igen." : "Noget gik galt – prøv igen.");
+    alert(t(e?.statusCode === 409 ? "edit.changedElsewhere" : "error"));
   } finally {
     saving.value = null;
   }
@@ -94,17 +95,17 @@ async function move(from: number, to: number) {
   <div>
     <main class="mx-auto max-w-240 px-5 pb-20">
       <div class="mt-10 flex flex-wrap items-center justify-between gap-4">
-        <h1 class="text-[clamp(2.4rem,8vw,3.5rem)] leading-[1.05]">Drinks</h1>
+        <h1 class="text-[clamp(2.4rem,8vw,3.5rem)] leading-[1.05]">{{ t("nav.drinks") }}</h1>
         <div class="flex flex-wrap gap-2.5">
-          <a href="/api/admin/menu" download class="inline-flex h-12 items-center border border-line-strong px-6">Eksportér</a>
-          <button type="button" class="h-12 border border-line-strong px-6" :disabled="importing" @click="fileInput?.click()">Importér</button>
-          <input ref="fileInput" type="file" accept=".json,application/json" class="hidden" aria-label="Importér drinks" @change="importFile">
-          <button type="button" class="h-12 border border-line-strong px-6" @click="openDialog('categories')">Kategorier</button>
-          <button type="button" class="btn" @click="edit(null)">Ny drink</button>
+          <a href="/api/admin/menu" download class="inline-flex h-12 items-center border border-line-strong px-6">{{ t("edit.export") }}</a>
+          <button type="button" class="h-12 border border-line-strong px-6" :disabled="importing" @click="fileInput?.click()">{{ t("edit.import") }}</button>
+          <input ref="fileInput" type="file" accept=".json,application/json" class="hidden" :aria-label="t('edit.importLabel')" @change="importFile">
+          <button type="button" class="h-12 border border-line-strong px-6" @click="openDialog('categories')">{{ t("edit.categories") }}</button>
+          <button type="button" class="btn" @click="edit(null)">{{ t("edit.new") }}</button>
         </div>
       </div>
       <p class="mt-3 mb-7 text-ink-soft">
-        Tryk på en drink for at rette den. Træk i ⠿ for at ændre rækkefølgen på menuen. Slå den fra, hvis I mangler ingredienser – så kan gæsterne se, at den ikke kan laves lige nu.
+        {{ t("edit.help") }}
       </p>
 
       <ul ref="list" class="border-t border-line">
@@ -117,10 +118,10 @@ async function move(from: number, to: number) {
           </button>
 
           <button
-            type="button" role="switch" :aria-checked="!d.disabled" :aria-label="`${d.name} kan bestilles`" :disabled="saving !== null"
+            type="button" role="switch" :aria-checked="!d.disabled" :aria-label="t('edit.canOrder', { drink: d.name })" :disabled="saving !== null"
             class="flex shrink-0 items-center gap-3 py-2" @click="toggle(d)"
           >
-            <span class="text-sm" :class="d.disabled ? 'text-accent' : 'text-ok'">{{ d.disabled ? "Slået fra" : "Kan bestilles" }}</span>
+            <span class="text-sm" :class="d.disabled ? 'text-accent' : 'text-ok'">{{ t(d.disabled ? "edit.off" : "edit.on") }}</span>
             <span class="h-8 w-14 rounded-full p-1 transition-colors" :class="d.disabled ? 'bg-line-strong' : 'bg-ok'">
               <span class="block size-6 rounded-full bg-white transition-transform" :class="{ 'translate-x-6': !d.disabled }" />
             </span>
@@ -130,7 +131,7 @@ async function move(from: number, to: number) {
     </main>
 
     <dialog
-      ref="dialog" :aria-label="showing === 'drink' ? 'Drink' : 'Kategorier'"
+      ref="dialog" :aria-label="showing === 'drink' ? 'Drink' : t('edit.categories')"
       class="m-auto w-[min(40rem,calc(100%-2rem))] bg-paper text-ink backdrop:bg-ink/50"
     >
       <template v-if="formKey">

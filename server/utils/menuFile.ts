@@ -9,7 +9,7 @@ export const exportMenu = (): MenuFile => ({ categories: allCategories(), drinks
 // All or nothing: one bad drink and the menu is left as it was.
 export function importMenu(file: any) {
   const bad = (error: string) => createError({ statusCode: 400, statusMessage: "Invalid menu file", data: { error } });
-  if (!Array.isArray(file?.drinks) || !file.drinks.length) throw bad("Der er ingen drinks i filen.");
+  if (!Array.isArray(file?.drinks) || !file.drinks.length) throw bad(t("edit.noDrinks"));
 
   return transaction(() => {
     const categories = importCategories(Array.isArray(file.categories) ? file.categories : []);
@@ -18,7 +18,7 @@ export function importMenu(file: any) {
     file.drinks.forEach((d: any, i: number) => {
       const drink = checkDrink(
         { ...d, category: categories.get(d?.category) ?? d?.category },
-        `${String(d?.name ?? "").trim().slice(0, 60) || `Drink nr. ${i + 1}`}: `,
+        `${String(d?.name ?? "").trim().slice(0, 60) || t("invalid.drinkNumber", { n: i + 1 })}: `,
       );
       // the id is used in web addresses, so anything odd gets a new one
       let id: string | undefined = typeof d.id === "string" && /^[a-z0-9-]{1,150}$/.test(d.id) ? d.id : undefined;

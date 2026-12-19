@@ -1,5 +1,6 @@
 <script setup lang="ts">
-useHead({ title: "The Tails – Admin" });
+const { t } = useI18n();
+useHead({ title: "Admin" });
 
 const route = useRoute();
 const { data } = await useFetch("/api/admin/login");
@@ -16,7 +17,7 @@ async function submit() {
     const to = String(route.query.to ?? "");
     location.replace(to.startsWith("/admin/") ? to : "/admin/bar");
   } catch (e: any) {
-    error.value = e?.data?.error ?? "Noget gik galt";
+    error.value = e?.data?.error ?? t("error");
     password.value = "";
     busy.value = false;
   }
@@ -28,11 +29,11 @@ async function submit() {
     <h1 class="mt-10 mb-7 text-center text-[2.2rem]">Admin</h1>
     <!-- method="post" keeps the password out of the URL if it's sent before the page's script has loaded -->
     <form v-if="data?.enabled" method="post" @submit.prevent="submit">
-      <label class="mb-2 block eyebrow" for="password">Adgangskode</label>
+      <label class="mb-2 block eyebrow" for="password">{{ t("login.password") }}</label>
       <input id="password" v-model="password" class="field" type="password" name="password" autocomplete="current-password" required autofocus>
-      <button class="btn mt-4 w-full" :disabled="busy">Log ind</button>
+      <button class="btn mt-4 w-full" :disabled="busy">{{ t("login.submit") }}</button>
       <p role="alert" class="mt-4 min-h-6 text-center text-accent">{{ error }}</p>
     </form>
-    <p v-else class="text-center text-ink-soft">Admin er slået fra. Sæt ADMIN_PASSWORD (mindst 8 tegn) i .env, og genstart serveren.</p>
+    <p v-else class="text-center text-ink-soft">{{ t("login.off") }}</p>
   </main>
 </template>

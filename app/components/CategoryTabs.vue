@@ -1,10 +1,11 @@
 <script setup lang="ts">
-// "Alle" + the categories from /admin/drinks – a tab is only shown when there are drinks in it
+// "All" + the categories from /admin/drinks – a tab is only shown when there are drinks in it
 const props = defineProps<{ drinks: MenuDrink[] }>();
 const category = defineModel<string>({ required: true }); // "all" or the id of a category
+const { t } = useI18n();
 const { data: categories, refresh } = useFetch<Category[]>("/api/categories");
 const tabs = computed(() => [
-  { id: "all", name: "Alle" },
+  { id: "all", name: t("menu.all") },
   ...(categories.value ?? []).filter((c) => props.drinks.some((d) => d.category === c.id)),
 ]);
 
@@ -15,14 +16,14 @@ onUnmounted(() => clearInterval(timer));
 </script>
 
 <template>
-  <div role="group" aria-label="Kategori" class="flex overflow-x-auto border-b border-line">
+  <div role="group" :aria-label="t('menu.category')" class="flex overflow-x-auto border-b border-line">
     <button
-      v-for="t in tabs" :key="t.id" type="button" :aria-pressed="category === t.id"
+      v-for="tab in tabs" :key="tab.id" type="button" :aria-pressed="category === tab.id"
       class="h-13 shrink-0 border-b-3 px-5 font-display text-xl transition-colors"
-      :class="category === t.id ? 'border-accent' : 'border-transparent text-muted hover:text-ink'"
-      @click="category = t.id"
+      :class="category === tab.id ? 'border-accent' : 'border-transparent text-muted hover:text-ink'"
+      @click="category = tab.id"
     >
-      {{ t.name }}
+      {{ tab.name }}
     </button>
   </div>
 </template>

@@ -1,5 +1,8 @@
 // Types only – Nuxt makes these available everywhere without imports.
 
+export type Lang = "en" | "da";
+export type Site = { lang: Lang; title: string; banner: boolean }; // from .env; banner = there is a banner to show
+
 export type Level = "none" | "single" | "double";
 
 export type Alcohol = {

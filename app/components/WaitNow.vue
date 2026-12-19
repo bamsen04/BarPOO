@@ -1,5 +1,6 @@
 <script setup lang="ts">
-// "Ventetid lige nu: ca. 6 min" – shown before ordering, refreshed every 10 seconds
+// "Current wait: about 6 min" – shown before ordering, refreshed every 10 seconds
+const { t } = useI18n();
 const { data: wait, refresh } = useFetch<Wait>("/api/wait");
 
 let timer: ReturnType<typeof setInterval> | undefined;
@@ -12,6 +13,6 @@ onUnmounted(() => clearInterval(timer));
 
 <template>
   <p v-if="wait" class="text-ink-soft">
-    Ventetid lige nu: <b class="font-semibold text-ink">ca. {{ wait.minutes }} min</b>
+    {{ t("wait.now") }} <b class="font-semibold text-ink">{{ t("wait.about", { n: wait.minutes }) }}</b>
   </p>
 </template>

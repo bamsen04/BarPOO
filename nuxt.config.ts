@@ -8,12 +8,10 @@ export default defineNuxtConfig({
   vite: { plugins: [tailwindcss()] },
   nitro: { preset: "node-server" }, // must run with Node (node:sqlite), not Bun
   app: {
+    // the title, language and icon come from .env, see app.vue
     head: {
-      htmlAttrs: { lang: "da" },
-      title: "The Tails",
       meta: [{ name: "theme-color", content: "#f5f1ea" }],
       link: [
-        { rel: "icon", type: "image/svg+xml", href: "/icon.svg" },
         { rel: "preload", href: "/fonts/fraunces-400.ttf", as: "font", type: "font/ttf", crossorigin: "" },
       ],
     },

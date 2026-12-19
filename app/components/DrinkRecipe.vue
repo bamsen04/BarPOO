@@ -1,17 +1,18 @@
 <script setup lang="ts">
 const props = defineProps<{ drink: Drink; alcohol: Level }>();
-const steps = computed(() => [...props.drink.recipe, ...(props.drink.topUp ? [`Top op med ${props.drink.topUp}`] : [])]);
-// "Dobbelt alkohol · 4 cl Vodka"
+const { t, alcoholLabel } = useI18n();
+const steps = computed(() => [...props.drink.recipe, ...(props.drink.topUp ? [t("recipe.topUp", { what: props.drink.topUp })] : [])]);
+// "Double alcohol · 4 cl Vodka"
 const spirit = computed(() => {
   const a = props.drink.alcohol;
-  return a && props.alcohol !== "none" ? `${ALCOHOL_LABEL[props.alcohol]} · ${a[props.alcohol]} cl ${a.spirit}` : null;
+  return a && props.alcohol !== "none" ? `${alcoholLabel(props.alcohol)} · ${a[props.alcohol]} cl ${a.spirit}` : null;
 });
 </script>
 
 <template>
   <div>
     <h3 class="text-xl">{{ drink.name }}</h3>
-    <p v-if="drink.prep" class="mt-1.5 text-accent">Forbered: {{ drink.prep }}</p>
+    <p v-if="drink.prep" class="mt-1.5 text-accent">{{ t("recipe.prep", { what: drink.prep }) }}</p>
 
     <!-- numbered cells in a wrapping row – uses the iPad's width -->
     <ol class="mt-2.5 grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-x-6 gap-y-2">

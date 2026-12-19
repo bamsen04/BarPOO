@@ -3,5 +3,5 @@ export default defineEventHandler(async (event) => {
   const r = tryAdmin(event, String(body?.password ?? ""));
   if (r === "ok") return { ok: true };
   setResponseStatus(event, r === "locked" ? 429 : 401);
-  return { error: r === "locked" ? "Vent lidt og prøv igen" : "Forkert adgangskode" };
+  return { error: r === "locked" ? t("login.locked") : t("login.wrong") };
 });

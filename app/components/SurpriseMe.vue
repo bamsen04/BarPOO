@@ -1,7 +1,8 @@
 <script setup lang="ts">
-// "Overrask mig": choose a category and get a random drink from it. Nothing is ordered yet – the page opens the drink
+// "Surprise me": choose a category and get a random drink from it. Nothing is ordered yet – the page opens the drink
 const props = defineProps<{ drinks: MenuDrink[] }>();
 const emit = defineEmits<{ pick: [drink: MenuDrink] }>();
+const { t } = useI18n();
 const { data: categories } = useFetch<Category[]>("/api/categories"); // shared with the page, which keeps it fresh
 
 // only drinks that can be made right now
@@ -26,7 +27,7 @@ function surprise(drinks: MenuDrink[]) {
 <template>
   <div>
     <button v-if="groups.length" type="button" class="h-13 border border-accent px-6 font-display text-xl text-accent transition active:scale-[0.98]" @click="dialog?.showModal()">
-      Overrask mig
+      {{ t("surprise.title") }}
     </button>
 
     <dialog
@@ -35,8 +36,8 @@ function surprise(drinks: MenuDrink[]) {
       @click.self="dialog?.close()"
     >
       <div class="p-7">
-        <h2 id="surprise-title" class="text-[2rem] leading-tight">Overrask mig</h2>
-        <p class="mt-1.5 text-ink-soft">Vælg en kategori, så finder vi en drink til dig.</p>
+        <h2 id="surprise-title" class="text-[2rem] leading-tight">{{ t("surprise.title") }}</h2>
+        <p class="mt-1.5 text-ink-soft">{{ t("surprise.intro") }}</p>
         <div class="mt-6 grid gap-2.5">
           <button
             v-for="c in groups" :key="c.id" type="button"
@@ -46,7 +47,7 @@ function surprise(drinks: MenuDrink[]) {
             {{ c.name }}
           </button>
         </div>
-        <button type="button" class="mt-5 h-12 w-full text-ink-soft" @click="dialog?.close()">Fortryd</button>
+        <button type="button" class="mt-5 h-12 w-full text-ink-soft" @click="dialog?.close()">{{ t("cancel") }}</button>
       </div>
     </dialog>
   </div>

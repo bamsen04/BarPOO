@@ -1,8 +1,9 @@
 <script setup lang="ts">
-// Full-screen "Bestilt" confirmation: ring draws, fills, check appears, rays burst
+// Full-screen "Ordered" confirmation: ring draws, fills, check appears, rays burst
 // With a wait (the kiosk) it stays up longer, so there's time to read it
 const props = defineProps<{ drink: string; wait?: Wait | null }>();
 const emit = defineEmits<{ done: [] }>();
+const { t, waitLabel } = useI18n();
 
 const rays = Array.from({ length: 14 }, (_, k) => {
   const a = (k / 14) * Math.PI * 2;
@@ -31,7 +32,7 @@ onUnmounted(() => timers.forEach(clearTimeout));
       <circle pathLength="1" class="animate-draw fill-none stroke-ink stroke-[2.5] [stroke-dasharray:1]" cx="50" cy="50" r="50" transform="rotate(-90 50 50)" />
       <path pathLength="1" class="animate-draw fill-none stroke-paper stroke-5 [animation-delay:620ms] [stroke-dasharray:1]" d="M30 52l14 14 27-30" stroke-linecap="round" stroke-linejoin="round" />
     </svg>
-    <h2 class="mt-7 animate-rise text-[2.4rem] [animation-delay:800ms]">Bestilt</h2>
+    <h2 class="mt-7 animate-rise text-[2.4rem] [animation-delay:800ms]">{{ t("sent.title") }}</h2>
     <p class="mt-2 animate-rise text-muted [animation-delay:950ms]">{{ drink }}</p>
     <p v-if="wait" class="mt-5 animate-rise text-2xl font-semibold text-accent [animation-delay:1100ms]">{{ waitLabel(wait) }}</p>
   </div>

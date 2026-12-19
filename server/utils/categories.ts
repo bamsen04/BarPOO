@@ -18,7 +18,7 @@ export function saveCategories(input: { id?: string; name: string }[]) {
         throw createError({
           statusCode: 409,
           statusMessage: "Category has drinks",
-          data: { error: `Der er drinks i "${c.name}". Flyt dem til en anden kategori først.` },
+          data: { error: t("invalid.categoryInUse", { name: c.name }) },
         });
     }
 

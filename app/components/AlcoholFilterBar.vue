@@ -1,14 +1,15 @@
 <script setup lang="ts">
 const filter = defineModel<AlcoholFilter>({ required: true });
+const { t } = useI18n();
 const options: { value: AlcoholFilter; label: string }[] = [
-  { value: "all", label: "Alle" },
-  { value: "with", label: "Med alkohol" },
-  { value: "without", label: "Uden alkohol" },
+  { value: "all", label: t("filter.all") },
+  { value: "with", label: t("filter.with") },
+  { value: "without", label: t("filter.without") },
 ];
 </script>
 
 <template>
-  <div role="group" aria-label="Filtrer drinks" class="flex flex-wrap gap-2">
+  <div role="group" :aria-label="t('filter.label')" class="flex flex-wrap gap-2">
     <button
       v-for="o in options" :key="o.value" type="button" :aria-pressed="filter === o.value"
       class="h-11 border px-4 whitespace-nowrap transition-colors"

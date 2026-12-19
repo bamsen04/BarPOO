@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite"; // built into Node 22.13+
 import { toLevel } from "./items";
+import { t } from "./site";
 
 // One file, in the folder the server is started from
 export const db = new DatabaseSync(join(process.cwd(), "tails.db"));
@@ -94,7 +95,7 @@ const steps = [
   () => db.exec(`
     CREATE TABLE categories (id TEXT PRIMARY KEY, position INTEGER NOT NULL, name TEXT NOT NULL);
     INSERT INTO categories (id, position, name)
-    VALUES ('cocktails', 0, 'Cocktails'), ('alcohol', 1, 'Alkohol'), ('champagne', 2, 'Champagne');
+    VALUES ('cocktails', 0, 'Cocktails'), ('alcohol', 1, '${t("categories.startAlcohol")}'), ('champagne', 2, 'Champagne');
   `),
 ];
 

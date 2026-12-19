@@ -1,11 +1,12 @@
 <script setup lang="ts">
+const { t } = useI18n();
 const links = [
-  { to: "/admin/bar", label: "Bar" },
-  { to: "/admin/kiosk", label: "Kiosk" },
-  { to: "/admin/drinks", label: "Drinks" },
-  { to: "/admin/statics", label: "Statistik" },
-  { to: "/admin/logs", label: "Drink Logs" },
-  { to: "/admin/qrcode", label: "QR-kode" },
+  { to: "/admin/bar", label: t("nav.bar") },
+  { to: "/admin/kiosk", label: t("nav.kiosk") },
+  { to: "/admin/drinks", label: t("nav.drinks") },
+  { to: "/admin/statics", label: t("nav.stats") },
+  { to: "/admin/logs", label: t("nav.logs") },
+  { to: "/admin/qrcode", label: t("nav.qr") },
 ];
 const menu = useTemplateRef<HTMLDialogElement>("menu");
 </script>
@@ -17,7 +18,7 @@ const menu = useTemplateRef<HTMLDialogElement>("menu");
 
     <!-- opens when the logo is pressed; closes with Esc, a press outside, or by choosing a page -->
     <dialog
-      ref="menu" aria-label="Menu"
+      ref="menu" :aria-label="t('nav.menu')"
       class="m-auto w-[min(24rem,calc(100%-2.5rem))] bg-paper text-ink backdrop:bg-ink/50 open:animate-rise open:[animation-duration:250ms]"
       @click.self="menu?.close()"
     >

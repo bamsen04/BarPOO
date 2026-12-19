@@ -7,13 +7,14 @@ const props = defineProps<{
   first: boolean; // the top order always shows its recipe
 }>();
 
+const { t, locale, alcoholLabel } = useI18n();
 const showRecipe = ref(false);
 const busy = ref(false); // finishing or cancelling
 
-const time = computed(() => new Date(props.order.createdAt).toLocaleTimeString("da-DK", { hour: "2-digit", minute: "2-digit" }));
+const time = computed(() => new Date(props.order.createdAt).toLocaleTimeString(locale,{ hour: "2-digit", minute: "2-digit" }));
 const ago = computed(() => {
   const m = Math.floor((props.now - props.order.createdAt) / 60_000);
-  return m < 1 ? "lige nu" : `${m} min siden`;
+  return m < 1 ? t("bar.justNow") : t("bar.ago", { n: m });
 });
 
 async function send(action: "finish" | "cancel") {
@@ -22,11 +23,11 @@ async function send(action: "finish" | "cancel") {
     await $fetch<unknown>(`/api/admin/orders/${props.order.id}/${action}`, { method: "POST" }); // the live stream then removes the row
   } catch {
     busy.value = false;
-    alert("Noget gik galt – prøv igen.");
+    alert(t("error"));
   }
 }
 function cancel() {
-  if (confirm(`Annullér bestilling № ${props.order.id} til ${props.order.name}?`)) send("cancel");
+  if (confirm(t("bar.confirmCancel", { id: props.order.id, name: props.order.name }))) send("cancel");
 }
 </script>
 
@@ -41,17 +42,17 @@ function cancel() {
         <span v-for="(it, i) in order.items" :key="i" class="inline-flex items-center gap-3">
           <strong class="font-display text-[1.45rem] font-medium">{{ drinkOf(it.drink)?.name ?? nameFromId(it.drink) }}</strong>
           <span v-if="it.alcohol !== 'none'" class="border border-accent px-2 py-1 text-xs font-semibold tracking-[0.12em] text-accent uppercase">
-            {{ ALCOHOL_LABEL[it.alcohol] }}
+            {{ alcoholLabel(it.alcohol) }}
           </span>
         </span>
       </div>
 
       <div class="flex gap-2.5">
         <button v-if="!first" class="h-11 border px-4 whitespace-nowrap" :class="showRecipe ? 'border-ink' : 'border-line-strong'" :aria-expanded="showRecipe" @click="showRecipe = !showRecipe">
-          Opskrift {{ showRecipe ? "▴" : "▾" }}
+          {{ t("bar.recipe") }} {{ showRecipe ? "▴" : "▾" }}
         </button>
-        <button class="h-11 border border-accent px-4 whitespace-nowrap text-accent disabled:opacity-40" :disabled="busy" @click="cancel">Annullér</button>
-        <button class="btn h-11 px-7" :disabled="busy" @click="send('finish')">Færdig</button>
+        <button class="h-11 border border-accent px-4 whitespace-nowrap text-accent disabled:opacity-40" :disabled="busy" @click="cancel">{{ t("bar.cancel") }}</button>
+        <button class="btn h-11 px-7" :disabled="busy" @click="send('finish')">{{ t("bar.finish") }}</button>
       </div>
     </div>
 

@@ -5,7 +5,7 @@ export default defineEventHandler((event) => {
     throw createError({
       statusCode: 409,
       statusMessage: "Has open orders",
-      data: { error: "Der er en åben bestilling på drinken. Gør den færdig først." },
+      data: { error: t("invalid.hasOrders") },
     });
   deleteDrink(id);
   return { ok: true };
