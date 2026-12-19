@@ -101,10 +101,11 @@ async function placeOrder() {
         <div class="mb-5 flex items-center gap-5 before:h-px before:flex-1 before:bg-line-strong after:h-px after:flex-1 after:bg-line-strong">
           <h2 :id="`category-${c.id}`" class="text-center text-[1.75rem] leading-tight wrap-anywhere">{{ c.name }}</h2>
         </div>
-        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <!-- 1, 2 or 3 in a row like a grid, but flex so a row that isn't full is centered -->
+        <div class="flex flex-wrap justify-center gap-4">
           <button
             v-for="d in c.drinks" :key="d.id" type="button" :disabled="d.disabled"
-            class="flex min-h-40 flex-col items-center justify-center border border-line-strong p-6 text-center transition enabled:hover:border-ink enabled:active:scale-[0.98] enabled:active:bg-surface disabled:cursor-not-allowed disabled:opacity-50"
+            class="flex min-h-40 w-full sm:w-[calc((100%-1rem)/2)] lg:w-[calc((100%-2rem)/3)] flex-col items-center justify-center border border-line-strong p-6 text-center transition enabled:hover:border-ink enabled:active:scale-[0.98] enabled:active:bg-surface disabled:cursor-not-allowed disabled:opacity-50"
             @click="pick(d)"
           >
             <span class="font-display text-[1.75rem] leading-[1.15] text-balance">{{ d.name }}</span>
