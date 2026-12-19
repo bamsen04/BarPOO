@@ -7,12 +7,13 @@ useHead({ title: t("nav.drinks") });
 
 const { data: drinks, refresh } = await useFetch<BarDrink[]>("/api/admin/recipes");
 const { data: categories, refresh: refreshCategories } = await useFetch<Category[]>("/api/categories");
+const { data: fields, refresh: refreshFields } = await useFetch<RecipeField[]>("/api/admin/fields");
 
 const dialog = useTemplateRef<HTMLDialogElement>("dialog");
-const showing = ref<"drink" | "categories">("drink"); // what the dialog is for
+const showing = ref<"drink" | "categories" | "fields">("drink"); // what the dialog is for
 const editing = ref<BarDrink | null>(null); // null = a new drink
 const formKey = ref(0); // a fresh form every time the dialog opens
-function openDialog(what: "drink" | "categories") {
+function openDialog(what: "drink" | "categories" | "fields") {
   showing.value = what;
   formKey.value++;
   dialog.value?.showModal();
@@ -25,6 +26,7 @@ function saved() {
   dialog.value?.close();
   refresh();
   refreshCategories();
+  refreshFields();
 }
 
 const saving = ref<string | null>(null);
@@ -61,7 +63,7 @@ async function importFile() {
     if (!confirm(t("edit.confirmImport", { n: menu.drinks.length }))) return;
 
     const { added, updated } = await $fetch<{ added: number; updated: number }>("/api/admin/menu", { method: "POST", body: menu });
-    await Promise.all([refresh(), refreshCategories()]);
+    await Promise.all([refresh(), refreshCategories(), refreshFields()]);
     alert(t("edit.imported", { added, updated }));
   } catch (e: any) {
     if (e?.statusCode === 401) return location.reload(); // login expired
@@ -101,6 +103,7 @@ async function move(from: number, to: number) {
           <button type="button" class="h-12 border border-line-strong px-6" :disabled="importing" @click="fileInput?.click()">{{ t("edit.import") }}</button>
           <input ref="fileInput" type="file" accept=".json,application/json" class="hidden" :aria-label="t('edit.importLabel')" @change="importFile">
           <button type="button" class="h-12 border border-line-strong px-6" @click="openDialog('categories')">{{ t("edit.categories") }}</button>
+          <button type="button" class="h-12 border border-line-strong px-6" @click="openDialog('fields')">{{ t("fields.title") }}</button>
           <button type="button" class="btn" @click="edit(null)">{{ t("edit.new") }}</button>
         </div>
       </div>
@@ -131,11 +134,12 @@ async function move(from: number, to: number) {
     </main>
 
     <dialog
-      ref="dialog" :aria-label="showing === 'drink' ? 'Drink' : t('edit.categories')"
+      ref="dialog" :aria-label="showing === 'drink' ? 'Drink' : t(showing === 'fields' ? 'fields.title' : 'edit.categories')"
       class="m-auto w-[min(40rem,calc(100%-2rem))] bg-paper text-ink backdrop:bg-ink/50"
     >
       <template v-if="formKey">
-        <DrinkForm v-if="showing === 'drink'" :key="`drink-${formKey}`" :drink="editing" :categories="categories ?? []" @saved="saved" @cancel="dialog?.close()" />
+        <DrinkForm v-if="showing === 'drink'" :key="`drink-${formKey}`" :drink="editing" :categories="categories ?? []" :fields="fields ?? []" :drinks="drinks ?? []" @saved="saved" @cancel="dialog?.close()" />
+        <FieldForm v-else-if="showing === 'fields'" :key="`fields-${formKey}`" :fields="fields ?? []" :drinks="drinks ?? []" @saved="saved" @cancel="dialog?.close()" />
         <CategoryForm v-else :key="`categories-${formKey}`" :categories="categories ?? []" :drinks="drinks ?? []" @saved="saved" @cancel="dialog?.close()" />
       </template>
     </dialog>

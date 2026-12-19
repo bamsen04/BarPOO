@@ -14,7 +14,9 @@ Available in English and Danish, with your own bar's name and logo.
 - One open order per name at a time.
 
 **For the bar**
-- Live order queue with the recipe for each drink, adjusted for the amount of alcohol.
+- A split view made for a tablet: the live order queue on one side, and the recipe for the current order on the other.
+- Recipes with steps in Markdown, garnish, the right amount of alcohol, and your own fields such as glass, ice or tool.
+- Notes in Markdown for things like how to twist a lemon, which can be opened from the bar.
 - A bell sound for new orders, and optional push notifications through [ntfy](https://ntfy.sh).
 - Finish or cancel orders, and pause the bar when it gets too busy.
 - Kiosk page for taking orders on a tablet at the bar.
@@ -82,7 +84,8 @@ All texts are in `shared/utils/i18n.ts`. The names and recipes of your drinks ar
 | `/` | The guest menu and order status |
 | `/admin/bar` | The live order queue |
 | `/admin/kiosk` | Ordering on a tablet at the bar |
-| `/admin/drinks` | Edit, import and export the menu |
+| `/admin/drinks` | Edit, import and export the menu, categories and recipe fields |
+| `/admin/notes` | Notes for the bartender |
 | `/admin/statics` | Statistics, and starting a new event |
 | `/admin/logs` | What each guest has ordered |
 | `/admin/qrcode` | QR code and PIN to show guests |
@@ -157,7 +160,7 @@ To build the image yourself, run `docker build -t barpoo .` in the project folde
 
 ## Data
 
-Everything is stored in one SQLite file, `tails.db`, in the folder the server is started from. It's created the first time the server runs. To back it up, stop the server and copy the file.
+Everything is stored in one SQLite file, `tails.db`, in the folder the server is started from. It's created the first time the server runs. To back it up, stop the server and copy the file. When an update changes how the data is stored, the server first saves a copy next to it, such as `tails.db.v5.bak`.
 
 **Before a new event**, press **Start new event** at the bottom of `/admin/statics`. It deletes all orders, statistics and logs, and starts again from № 1. The menu is kept. This can't be undone, so make a backup first if you want to keep the numbers.
 

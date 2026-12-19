@@ -21,15 +21,22 @@ export type Drink = {
   name: string;
   description: string;
   category: string; // id of a Category
-  prep?: string;
-  recipe: string[]; // in order
-  topUp?: string;
+  fields: RecipeFieldValues;
+  steps: string; // markdown
+  garnish?: string;
   alcohol?: Alcohol;
 };
 
+// the bar's own fields on every recipe, e.g. "Glass" (text) or "Ice" (yes/no), edited in /admin/drinks
+export type RecipeField = { id: string; name: string; type: "yesno" | "text" };
+export type RecipeFieldValues = Record<string, string | boolean>; // field id → answer, left out when not filled in
+
+export type NoteInput = { title: string; text: string }; // text is markdown
+export type Note = NoteInput & { id: number };
+
 export type BarDrink = Drink & { disabled: boolean }; // disabled = turned off in /admin/drinks
 export type DrinkInput = Omit<Drink, "id">; // the form in /admin/drinks
-export type MenuFile = { categories: Category[]; drinks: BarDrink[] }; // the exported JSON file
+export type MenuFile = { categories: Category[]; fields: RecipeField[]; drinks: BarDrink[] }; // the exported JSON file
 
 export type BarStatus = { open: boolean }; // is the bar taking orders?
 

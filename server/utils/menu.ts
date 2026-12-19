@@ -1,14 +1,15 @@
 import type { H3Event } from "h3";
 import { allCategories } from "./categories";
 import { db, transaction } from "./db";
+import { checkFields } from "./fields";
 
 type Row = {
   id: string;
   name: string;
   description: string;
-  prep: string | null;
-  recipe: string;
-  top_up: string | null;
+  fields: string;
+  steps: string;
+  garnish: string | null;
   spirit: string | null;
   single_cl: number | null;
   double_cl: number | null;
@@ -23,9 +24,9 @@ const toDrink = (r: Row): BarDrink => ({
   name: r.name,
   description: r.description,
   category: r.category,
-  prep: r.prep ?? undefined,
-  recipe: JSON.parse(r.recipe),
-  topUp: r.top_up ?? undefined,
+  fields: JSON.parse(r.fields),
+  steps: r.steps,
+  garnish: r.garnish ?? undefined,
   alcohol: r.spirit === null ? undefined : {
     spirit: r.spirit,
     single: r.single_cl!,
@@ -46,7 +47,7 @@ export function findDrink(id: string) {
 
 // the columns shared by adding and editing, in the same order as in the SQL below
 const values = (d: DrinkInput) => [
-  d.name, d.description, d.prep ?? null, JSON.stringify(d.recipe), d.topUp ?? null,
+  d.name, d.description, JSON.stringify(d.fields), d.steps, d.garnish ?? null,
   d.alcohol?.spirit ?? null, d.alcohol?.single ?? null, d.alcohol?.double ?? null,
   d.alcohol?.changes?.length ? JSON.stringify(d.alcohol.changes) : null,
   d.alcohol?.required ? 1 : 0, d.category,
@@ -65,7 +66,7 @@ function newId(name: string) {
 
 export function addDrink(d: DrinkInput, id = newId(d.name)) {
   db.prepare(`
-    INSERT INTO drinks (name, description, prep, recipe, top_up, spirit, single_cl, double_cl, changes, alcohol_required, category, id, position)
+    INSERT INTO drinks (name, description, fields, steps, garnish, spirit, single_cl, double_cl, changes, alcohol_required, category, id, position)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, (SELECT COALESCE(MAX(position), -1) + 1 FROM drinks))
   `).run(...values(d), id);
   return findDrink(id)!;
@@ -73,7 +74,7 @@ export function addDrink(d: DrinkInput, id = newId(d.name)) {
 
 export function updateDrink(id: string, d: DrinkInput) {
   db.prepare(`
-    UPDATE drinks SET name = ?, description = ?, prep = ?, recipe = ?, top_up = ?, spirit = ?,
+    UPDATE drinks SET name = ?, description = ?, fields = ?, steps = ?, garnish = ?, spirit = ?,
       single_cl = ?, double_cl = ?, changes = ?, alcohol_required = ?, category = ?
     WHERE id = ?
   `).run(...values(d), id);
@@ -102,18 +103,21 @@ export function checkDrink(body: any, where = ""): DrinkInput {
   const cl = (v: unknown) => (typeof v === "number" && v > 0 && v <= 50 ? v : undefined);
 
   const name = text(body?.name, 60);
-  const recipe = lines(body?.recipe);
+  // a menu file from before the recipes were markdown has a list instead
+  const steps = Array.isArray(body?.recipe) && body.steps === undefined
+    ? oldRecipeToSteps({ prep: text(body.prep), recipe: lines(body.recipe), topUp: text(body.topUp) })
+    : text(body?.steps, 10_000);
   if (!name) throw bad(t("invalid.drinkName"));
-  if (!recipe.length) throw bad(t("invalid.recipe"));
+  if (!steps) throw bad(t("invalid.recipe"));
   if (!allCategories().some((c) => c.id === body.category)) throw bad(t("invalid.category"));
 
   const drink: DrinkInput = {
     name,
     description: text(body.description),
     category: body.category,
-    prep: text(body.prep) || undefined,
-    recipe,
-    topUp: text(body.topUp) || undefined,
+    fields: checkFields(body.fields),
+    steps,
+    garnish: text(body.garnish) || undefined,
   };
   if (body.alcohol) {
     const spirit = text(body.alcohol.spirit, 60);

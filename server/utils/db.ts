@@ -1,11 +1,13 @@
-import { existsSync, readFileSync } from "node:fs";
+import { copyFileSync, existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite"; // built into Node 22.13+
 import { toLevel } from "./items";
 import { t } from "./site";
+import { oldRecipeToSteps } from "./steps";
 
 // One file, in the folder the server is started from
-export const db = new DatabaseSync(join(process.cwd(), "tails.db"));
+const file = join(process.cwd(), "tails.db");
+export const db = new DatabaseSync(file);
 db.exec("PRAGMA busy_timeout = 5000");
 
 // all or nothing: if anything fails, the database is left as it was
@@ -97,10 +99,50 @@ const steps = [
     INSERT INTO categories (id, position, name)
     VALUES ('cocktails', 0, 'Cocktails'), ('alcohol', 1, '${t("categories.startAlcohol")}'), ('champagne', 2, 'Champagne');
   `),
+
+  // 6: new recipes: the bar's own fields, steps in markdown and garnish. The old recipes are turned into markdown
+  () => {
+    db.exec(`
+      CREATE TABLE fields (
+        id       TEXT PRIMARY KEY,
+        position INTEGER NOT NULL,
+        name     TEXT NOT NULL,
+        type     TEXT NOT NULL CHECK (type IN ('yesno', 'text'))
+      );
+      INSERT INTO fields (id, position, name, type) VALUES
+        ('glass', 0, '${t("fields.startGlass")}', 'text'),
+        ('ice', 1, '${t("fields.startIce")}', 'yesno'),
+        ('tool', 2, '${t("fields.startTool")}', 'text'),
+        ('strain', 3, '${t("fields.startStrain")}', 'text');
+
+      ALTER TABLE drinks ADD COLUMN fields TEXT NOT NULL DEFAULT '{}'; -- JSON: field id → answer
+      ALTER TABLE drinks ADD COLUMN steps TEXT NOT NULL DEFAULT '';    -- markdown
+      ALTER TABLE drinks ADD COLUMN garnish TEXT;
+    `);
+
+    const old = db.prepare("SELECT id, prep, recipe, top_up FROM drinks").all() as unknown as
+      { id: string; prep: string | null; recipe: string; top_up: string | null }[];
+    const save = db.prepare("UPDATE drinks SET steps = ? WHERE id = ?");
+    for (const d of old) save.run(oldRecipeToSteps({ prep: d.prep, recipe: JSON.parse(d.recipe), topUp: d.top_up }), d.id);
+
+    db.exec(`
+      ALTER TABLE drinks DROP COLUMN prep;
+      ALTER TABLE drinks DROP COLUMN recipe;
+      ALTER TABLE drinks DROP COLUMN top_up;
+    `);
+  },
+
+  // 7: notes for the bartender, in markdown
+  () => db.exec("CREATE TABLE notes (id INTEGER PRIMARY KEY, title TEXT NOT NULL, text TEXT NOT NULL)"),
 ];
 
+const version = () => (db.prepare("PRAGMA user_version").get() as { user_version: number }).user_version;
+
+// before a database with data in it is changed, keep a copy next to it: tails.db.v5.bak
+if (version() > 0 && version() < steps.length) copyFileSync(file, `${file}.v${version()}.bak`);
+
 transaction(() => {
-  const { user_version } = db.prepare("PRAGMA user_version").get() as { user_version: number };
+  const user_version = version();
   for (const step of steps.slice(user_version)) step();
   db.exec(`PRAGMA user_version = ${Math.max(user_version, steps.length)}`);
 });

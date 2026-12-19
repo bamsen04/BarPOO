@@ -4,16 +4,21 @@ const links = [
   { to: "/admin/bar", label: t("nav.bar") },
   { to: "/admin/kiosk", label: t("nav.kiosk") },
   { to: "/admin/drinks", label: t("nav.drinks") },
+  { to: "/admin/notes", label: t("nav.notes") },
   { to: "/admin/statics", label: t("nav.stats") },
   { to: "/admin/logs", label: t("nav.logs") },
   { to: "/admin/qrcode", label: t("nav.qr") },
 ];
 const menu = useTemplateRef<HTMLDialogElement>("menu");
+const openMenu = () => menu.value?.showModal();
+// a page with ownHeader in its meta (the bar) has the logo in its own toolbar, and opens the menu with this
+provide("openMenu", openMenu);
+const route = useRoute();
 </script>
 
 <template>
   <div>
-    <AppBanner button @click="menu?.showModal()" />
+    <AppBanner v-if="!route.meta.ownHeader" button @click="openMenu" />
     <slot />
 
     <!-- opens when the logo is pressed; closes with Esc, a press outside, or by choosing a page -->

@@ -1,9 +1,10 @@
 import { allCategories } from "./categories";
 import { db, transaction } from "./db";
+import { allFields, importFields } from "./fields";
 import { addDrink, allDrinks, checkDrink, findDrink, setDisabled, updateDrink } from "./menu";
 
 // The whole menu as one JSON file, from the export button in /admin/drinks
-export const exportMenu = (): MenuFile => ({ categories: allCategories(), drinks: allDrinks() });
+export const exportMenu = (): MenuFile => ({ categories: allCategories(), fields: allFields(), drinks: allDrinks() });
 
 // Drinks already on the menu (same id) are updated and the rest are added last. Nothing is deleted.
 // All or nothing: one bad drink and the menu is left as it was.
@@ -13,11 +14,13 @@ export function importMenu(file: any) {
 
   return transaction(() => {
     const categories = importCategories(Array.isArray(file.categories) ? file.categories : []);
+    const fieldIds = importFields(Array.isArray(file.fields) ? file.fields : []);
+    const ownFields = (values: any) => Object.fromEntries(Object.entries(values ?? {}).map(([id, v]) => [fieldIds.get(id) ?? id, v]));
     const result = { added: 0, updated: 0 };
 
     file.drinks.forEach((d: any, i: number) => {
       const drink = checkDrink(
-        { ...d, category: categories.get(d?.category) ?? d?.category },
+        { ...d, category: categories.get(d?.category) ?? d?.category, fields: ownFields(d?.fields) },
         `${String(d?.name ?? "").trim().slice(0, 60) || t("invalid.drinkNumber", { n: i + 1 })}: `,
       );
       // the id is used in web addresses, so anything odd gets a new one

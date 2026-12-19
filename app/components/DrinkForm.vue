@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // Add a drink (no `drink` given) or edit one
-const props = defineProps<{ drink: BarDrink | null; categories: Category[] }>();
+const props = defineProps<{ drink: BarDrink | null; categories: Category[]; fields: RecipeField[]; drinks: BarDrink[] }>();
 const emit = defineEmits<{ saved: []; cancel: [] }>();
 const { t } = useI18n();
 
@@ -10,9 +10,9 @@ const form = reactive({
   name: d?.name ?? "",
   description: d?.description ?? "",
   category: d?.category ?? props.categories[0]?.id ?? "",
-  prep: d?.prep ?? "",
-  recipe: d?.recipe.join("\n") ?? "",
-  topUp: d?.topUp ?? "",
+  fields: Object.fromEntries(props.fields.map((f) => [f.id, d?.fields[f.id] ?? ""])) as RecipeFieldValues, // "" = not filled in
+  steps: d?.steps ?? "",
+  garnish: d?.garnish ?? "",
   kind: (!a ? "none" : a.required ? "required" : "optional") as "none" | "optional" | "required",
   spirit: a?.spirit ?? "",
   single: (a?.single ?? "") as number | "",
@@ -24,6 +24,9 @@ const kinds = [
   { value: "optional", label: t("form.kindOptional") },
   { value: "required", label: t("form.kindRequired") },
 ] as const;
+
+// what the other drinks say in a text field, as suggestions: "Coupe", "Highball" …
+const used = (id: string) => [...new Set(props.drinks.map((x) => x.fields[id]).filter((v) => typeof v === "string"))].sort();
 
 const error = ref("");
 const busy = ref(false);
@@ -47,9 +50,9 @@ function save() {
     name: form.name,
     description: form.description,
     category: form.category,
-    prep: form.prep,
-    recipe: form.recipe.split("\n"),
-    topUp: form.topUp,
+    fields: form.fields,
+    steps: form.steps,
+    garnish: form.garnish,
     alcohol: form.kind === "none" ? null : {
       spirit: form.spirit,
       single: form.single,
@@ -86,20 +89,28 @@ function remove() {
         <option v-for="c in categories" :key="c.id" :value="c.id">{{ c.name }}</option>
       </select>
     </label>
-    <label class="block">
-      <span class="mb-2 block eyebrow">{{ t("form.recipe") }}</span>
-      <textarea v-model="form.recipe" class="field h-auto py-3" rows="5" required :placeholder="t('form.recipeExample')" />
-    </label>
-    <div class="grid gap-5 sm:grid-cols-2">
-      <label class="block">
-        <span class="mb-2 block eyebrow">{{ t("form.prep") }}</span>
-        <input v-model="form.prep" class="field" type="text" maxlength="200">
-      </label>
-      <label class="block">
-        <span class="mb-2 block eyebrow">{{ t("form.topUp") }}</span>
-        <input v-model="form.topUp" class="field" type="text" maxlength="200" :placeholder="t('form.topUpExample')">
+
+    <!-- the bar's own fields, see FieldForm -->
+    <div v-if="fields.length" class="grid gap-5 sm:grid-cols-2">
+      <label v-for="f in fields" :key="f.id" class="block">
+        <span class="mb-2 block eyebrow">{{ f.name }}</span>
+        <select v-if="f.type === 'yesno'" v-model="form.fields[f.id]" class="field">
+          <option value="">–</option>
+          <option :value="true">{{ t("yes") }}</option>
+          <option :value="false">{{ t("no") }}</option>
+        </select>
+        <template v-else>
+          <input v-model="form.fields[f.id]" class="field" type="text" maxlength="60" :list="`field-${f.id}`" autocomplete="off">
+          <datalist :id="`field-${f.id}`"><option v-for="v in used(f.id)" :key="v" :value="v" /></datalist>
+        </template>
       </label>
     </div>
+
+    <MarkdownInput v-model="form.steps" :label="t('form.steps')" :placeholder="t('form.stepsExample')" required />
+    <label class="block">
+      <span class="mb-2 block eyebrow">{{ t("recipe.garnish") }}</span>
+      <input v-model="form.garnish" class="field" type="text" maxlength="200" :placeholder="t('form.garnishExample')">
+    </label>
 
     <fieldset>
       <legend class="mb-2 eyebrow">{{ t("form.alcohol") }}</legend>
