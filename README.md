@@ -1,0 +1,113 @@
+# BarPOO
+
+**Bar Point of Order.** A small, self-hosted ordering system for a bar at a party or event. Guests order from their phones, the bartender gets a live queue with recipes, and nobody has to shout over the music.
+
+The interface is in Danish, and the app is currently branded for the bar it was built for, *The Tails*.
+
+## Features
+
+**For guests**
+- Scan a QR code or type a 4-digit PIN to get in. No app and no account.
+- Browse the menu by category, or filter by with or without alcohol.
+- *Overrask mig* ("Surprise me") picks a random drink from a category.
+- See the estimated wait and the number of orders ahead, and get told when the drink is ready.
+- One open order per name at a time.
+
+**For the bar**
+- Live order queue with the recipe for each drink, adjusted for the amount of alcohol.
+- A bell sound for new orders, and optional push notifications through [ntfy](https://ntfy.sh).
+- Finish or cancel orders, and pause the bar when it gets too busy.
+- Kiosk page for taking orders on a tablet at the bar.
+- Edit drinks and categories, and turn a drink off when an ingredient runs out.
+- Export and import the whole menu as a JSON file.
+- Statistics and a log of what each guest has ordered.
+
+## Getting started
+
+You need **Node.js 22.13 or newer** to run the app, because it uses Node's built-in SQLite. The lockfile is for [Bun](https://bun.sh), which is only used to install packages.
+
+```sh
+bun install
+cp .env.example .env
+```
+
+Fill in `.env` (see [Settings](#settings)), then start the development server:
+
+```sh
+npm run dev
+```
+
+Open <http://localhost:3000/admin> and log in with your admin password.
+
+The menu starts empty. Add drinks under **Drinks**, or press **Importér** to load a menu that was exported from another installation.
+
+## Settings
+
+All settings are in `.env`. Restart the server after changing them.
+
+| Name | Required | What it does |
+| --- | --- | --- |
+| `PIN` | Yes | The 4-digit code guests use to get in |
+| `COOKIE_SECRET` | Yes | A long random string, at least 16 characters, used to sign logins |
+| `ADMIN_PASSWORD` | For admin | Password for `/admin`, at least 8 characters. Without it, the admin pages are turned off |
+| `SITE_URL` | Recommended | The public address, used in the QR code and notifications |
+| `PORT` | No | The port the server listens on (3000 by default) |
+| `NTFY_URL` | No | ntfy topic for new orders, e.g. `https://ntfy.sh/a-long-random-topic`. Anyone who knows the topic can read along |
+| `NTFY_TOKEN` | No | Only needed if the ntfy topic is protected |
+
+Changing the PIN, the admin password or the secret logs out everyone who used it.
+
+## Pages
+
+| Address | What it's for |
+| --- | --- |
+| `/` | The guest menu and order status |
+| `/admin/bar` | The live order queue |
+| `/admin/kiosk` | Ordering on a tablet at the bar |
+| `/admin/drinks` | Edit, import and export the menu |
+| `/admin/statics` | Statistics, and starting a new event |
+| `/admin/logs` | What each guest has ordered |
+| `/admin/qrcode` | QR code and PIN to show guests |
+
+Press the logo on any admin page to open the menu.
+
+## Running it for real
+
+```sh
+npm run build
+npm start
+```
+
+`npm start` reads `.env` from the project folder. Run the app with Node, not Bun.
+
+To keep it running with [PM2](https://pm2.keymetrics.io), create `ecosystem.config.cjs` in the project folder:
+
+```js
+module.exports = {
+  apps: [
+    {
+      name: "barpoo",
+      script: ".output/server/index.mjs",
+      cwd: __dirname, // .env and tails.db are read from here
+      node_args: "--env-file=.env",
+      exec_mode: "fork",
+      instances: 1, // the live updates only work with one instance
+    },
+  ],
+};
+```
+
+```sh
+pm2 start ecosystem.config.cjs
+pm2 save
+```
+
+## Data
+
+Everything is stored in one SQLite file, `tails.db`, in the folder the server is started from. It's created the first time the server runs. To back it up, stop the server and copy the file.
+
+**Before a new event**, press **Start nyt event** at the bottom of `/admin/statics`. It deletes all orders, statistics and logs, and starts again from № 1. The menu is kept. This can't be undone, so make a backup first if you want to keep the numbers.
+
+## Built with
+
+[Nuxt 4](https://nuxt.com), [Vue 3](https://vuejs.org), [Tailwind CSS 4](https://tailwindcss.com) and SQLite. Fonts are included, so the app also works on a local network without internet. Only the push notifications need a connection.
