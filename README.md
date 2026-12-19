@@ -120,6 +120,22 @@ pm2 start ecosystem.config.cjs
 pm2 save
 ```
 
+### Docker
+
+Fill in `.env` first, then run these from the project folder:
+
+```sh
+docker build -t barpoo .
+docker run -d --name barpoo --restart unless-stopped --env-file .env -p 3000:3000 -v barpoo-data:/data barpoo
+```
+
+- The database is kept in the `barpoo-data` volume, so it survives updates and restarts.
+- If you change `PORT` in `.env`, change the last number in `-p 3000:3000` to match.
+- Docker doesn't remove quotes in `.env`, so write `PIN=1234`, not `PIN="1234"`.
+- To use your own logos from `local/`, add `-v "$(pwd)/local:/data/local:ro"` before the last `barpoo`. Paths like `local/icon.svg` in `.env` then work as they are.
+
+To update, or after changing `.env`, run `docker rm -f barpoo` and then both commands again.
+
 ## Data
 
 Everything is stored in one SQLite file, `tails.db`, in the folder the server is started from. It's created the first time the server runs. To back it up, stop the server and copy the file.

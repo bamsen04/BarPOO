@@ -1,0 +1,13 @@
+# secrets, data and logos are given when the container starts, never built into the image
+.env
+.env.*
+local/
+tails.db*
+orders.json
+soldout.json
+
+node_modules/
+.nuxt/
+.output/
+dist/
+.git/
