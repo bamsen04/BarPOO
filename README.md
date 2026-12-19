@@ -122,19 +122,38 @@ pm2 save
 
 ### Docker
 
-Fill in `.env` first, then run these from the project folder:
+You don't need the code on the server, only Docker and a folder with your `.env` (copy [.env.example](.env.example) and fill it in). Run this from that folder:
 
 ```sh
-docker build -t barpoo .
-docker run -d --name barpoo --restart unless-stopped --env-file .env -p 3000:3000 -v barpoo-data:/data barpoo
+docker run -d --name barpoo --restart unless-stopped --env-file .env -p 3000:3000 -v barpoo-data:/data ghcr.io/bamsen04/barpoo:latest
 ```
+
+With your own logos in a `local/` folder next to `.env`:
+
+```sh
+docker run -d --name barpoo --restart unless-stopped --env-file .env -p 3000:3000 -v barpoo-data:/data -v "$(pwd)/local:/data/local:ro" ghcr.io/bamsen04/barpoo:latest
+```
+
+**To update:** run these, then the same `docker run` command again.
+
+```sh
+docker pull ghcr.io/bamsen04/barpoo:latest
+docker rm -f barpoo
+```
+
+**After changing `.env`:** run `docker rm -f barpoo`, then the `docker run` command again. A restart isn't enough.
+
+**To see what the server is doing:** run `docker logs -f barpoo`.
+
+Good to know:
 
 - The database is kept in the `barpoo-data` volume, so it survives updates and restarts.
 - If you change `PORT` in `.env`, change the last number in `-p 3000:3000` to match.
 - Docker doesn't remove quotes in `.env`, so write `PIN=1234`, not `PIN="1234"`.
-- To use your own logos from `local/`, add `-v "$(pwd)/local:/data/local:ro"` before the last `barpoo`. Paths like `local/icon.svg` in `.env` then work as they are.
+- With the `local/` folder included, paths like `local/icon.svg` in `.env` work as they are.
+- The image is for Intel and AMD servers (amd64). On ARM, such as a Raspberry Pi, build it yourself.
 
-To update, or after changing `.env`, run `docker rm -f barpoo` and then both commands again.
+To build the image yourself, run `docker build -t barpoo .` in the project folder and use `barpoo` instead of `ghcr.io/bamsen04/barpoo:latest`. The published image is built by GitHub on every push to `main`.
 
 ## Data
 

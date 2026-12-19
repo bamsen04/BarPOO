@@ -1,0 +1,25 @@
+# Builds the Docker image and publishes it as ghcr.io/bamsen04/barpoo:latest on every push to main
+name: Docker image
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: # can also be started by hand under Actions
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          push: true
+          tags: ghcr.io/bamsen04/barpoo:latest
