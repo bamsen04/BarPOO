@@ -1,0 +1,1 @@
+By submitting a contribution, you confirm that you wrote it and have the right to share it. You keep your copyright, but you give Bamsen a permanent, worldwide, free and irrevocable right to use, change, distribute, sell and relicense your contribution under any terms, including closed source.
